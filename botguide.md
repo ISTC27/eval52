@@ -1,8 +1,7 @@
 # Using eval52 in a poker bot
 
 This is the practical side: how to call eval52 from a bot without wasting
-your time budget. The examples are plain heads-up Hold'em. If you're here
-for ISTC's Blood Sacrifice event, the last section is about you.
+your time budget. The examples are plain heads-up Hold'em.
 
 ## Who won?
 
@@ -120,12 +119,11 @@ full `argsort`) doesn't have that problem.
 
 ## How much time do you have?
 
-Work it out from your event's limits rather than guessing. For ISTC's
-December 2026 event: 2 s per decision, but only 30 s of thinking time for
-the whole 1,000-hand match. That's 30 ms a hand on average, and a hand has
-a few decisions, so think 5 to 10 ms per decision if you want to use the
-budget evenly. That's 1,000 to 2,000 plain-Python trials, or several
-thousand with numpy.
+Work it out from your competition's limits rather than guessing. Say you
+get 2 s per decision but only 30 s of thinking time for a whole 1,000-hand
+match. That's 30 ms a hand on average, and a hand has a few decisions, so
+think 5 to 10 ms per decision if you want to use the budget evenly. That's
+1,000 to 2,000 plain-Python trials, or several thousand with numpy.
 
 A common pattern is to spend little on easy spots (folding junk pre-flop
 needs no simulation) and save the budget for the big decisions late in a
@@ -148,17 +146,9 @@ hand.
   flop you have two cards, and `score` tells you only "pair" or "high
   card". Equity by simulation is the useful number there.
 
-## Blood Sacrifice Hold'em (ISTC, December 2026)
+## Variants with bigger boards
 
-eval52 handles long boards without any extra work: pass all the board
-cards, however many there are, plus the hole cards a player still has
-after any sacrifice. That's it for scoring.
-
-What it doesn't do is simulate the curse. The examples above deal five
-board cards; in Blood Sacrifice the board keeps going while black cards
-come and nobody sacrifices, and your opponent might give up a red card
-along the way. We deliberately don't ship a curse-aware equity function:
-working out how the curse changes your odds is a big part of what makes
-this year's game interesting. The building blocks are all here, though.
-Adapting `equity` to deal one more card while the last one was black is
-a few lines.
+eval52 handles any number of cards without extra work: pass every card a
+player can use, however many there are. The simulation examples above
+deal a normal 5-card board; for a variant with different dealing rules,
+change how `equity` deals and leave the scoring as it is.

@@ -21,22 +21,18 @@ handtype(me)    # 'Straight Flush'
 
 ## Why this exists
 
-We run ISTC's pokerbots events. For the December 2026 edition the game was
-Blood Sacrifice Hold'em: a black river curses the board and cards keep
-coming until a red one lands. Most hands end at the usual five board cards,
-but a few go to 10, 15, or (once in a long while) 31. Every one of those
-needs a correct winner.
-
 eval7 is fast and correct up to 9 cards. From 10 on, once two suits each
 have five or more cards, it can pick the wrong flush or miss a straight
-flush altogether. We measured it on real Blood Sacrifice deals: about one
-mis-scored showdown every two matches. That's rare, but a final can turn
-on exactly that kind of hand, so we wanted a scorer that's right by
-construction rather than one that's patched.
+flush altogether. That's rare in ordinary Hold'em, where seven cards is
+the most anyone has, but it comes up in variants with bigger boards and in
+simulations that score large sets of cards. When we tested it on hands of
+10 or more cards it got about 1 in 230 wrong, and from 14 cards up it was
+wrong more often than that.
 
-eval52 is that scorer. It's pure Python with no dependencies, it works for
-0 to 52 cards, and in a bot it's quick enough that you won't notice the
-difference.
+We wanted a scorer that's right by construction rather than one that's
+patched. eval52 is that scorer. It's pure Python with no dependencies, it
+works for 0 to 52 cards, and in a bot it's quick enough that you won't
+notice the difference.
 
 ## What's in it
 
