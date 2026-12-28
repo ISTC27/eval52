@@ -1,0 +1,39 @@
+# Publishes to PyPI when a tag like v0.1.0 is pushed, through PyPI's Trusted
+# Publishing (no API token stored anywhere). PyPI needs a matching publisher:
+# owner ISTC27, repository eval52, workflow release.yml, environment pypi.
+name: release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tag matches the package version
+        run: |
+          v=$(python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/eval52/__init__.py').read())[1])")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME but __version__ is $v"; exit 1; }
+      - run: pip install build -e ".[test]" eval7
+      - name: Release gate
+        run: EVAL52_GATE=1 pytest -q
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
