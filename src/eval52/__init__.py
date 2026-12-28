@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from ._core import _INT_KEY, CARD_BITS, CARDS, HAND_TYPES, MAX_SCORE, as_int, evaluate
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __all__ = ["score", "score_ints", "handtype", "card", "card_str", "CARDS", "HAND_TYPES", "__version__"]
 
 _INDEX = {c: i for i, c in enumerate(CARDS)}

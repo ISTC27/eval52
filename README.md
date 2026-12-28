@@ -62,7 +62,9 @@ once, one hand per row, `-1` for an empty slot. Install with
 `pip install eval52[numpy]`.
 
 Scores only mean something next to other eval52 scores. Don't compare them
-with eval7's numbers.
+with eval7's numbers. Within a major version (1.x) the functions and the
+scores they return stay the same, so a score you saved still compares
+with one from a later 1.x release.
 
 ## Is it right?
 
