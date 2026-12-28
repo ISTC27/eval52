@@ -76,16 +76,16 @@ Apple M-series):
 
 | cards | eval52.score | eval52.score_ints | eval7 | eval7 + fix | score_batch |
 |---|---|---|---|---|---|
-| 5 | 1.40 | 1.48 | 0.58 | 0.61 | 0.35 |
-| 7 | 1.66 | 1.76 | 0.80 | 0.83 | 0.37 |
-| 9 | 1.91 | 2.03 | 1.09 | 0.99 | 0.40 |
-| 12 | 2.32 | 2.18 | 1.28 | 3.43 | 0.77 |
-| 20 | 2.82 | 3.02 | 1.95 | 6.29 | 0.55 |
-| 33 | 3.78 | 4.09 | 3.10 | 10.36 | 0.74 |
+| 5 | 0.90 | 0.99 | 0.41 | 0.42 | 0.20 |
+| 7 | 1.11 | 1.13 | 0.52 | 0.53 | 0.23 |
+| 9 | 1.22 | 1.34 | 0.68 | 0.69 | 0.24 |
+| 12 | 1.37 | 1.66 | 0.87 | 2.56 | 0.29 |
+| 20 | 2.02 | 2.17 | 1.42 | 4.51 | 0.36 |
+| 33 | 2.58 | 2.88 | 2.16 | 7.34 | 0.50 |
 
-"eval7 + fix" is eval7 plus the max over each 5+ card suit that it needs
-from 10 cards to be right. eval7 is compiled; eval52 is pure Python, about 2x slower up to 9 cards
-and faster than eval7 with the fix from 10.
+"eval7 + fix" is eval7 plus the max over each 5+ card suit, which it needs
+from 10 cards to be right. eval7 is compiled; eval52 is pure Python,
+about 2x slower up to 9 cards and faster than eval7 with the fix from 10.
 
 ## License
 
