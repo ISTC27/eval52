@@ -18,7 +18,7 @@ scores many hands at once with numpy.
 
 from __future__ import annotations
 
-from ._core import CARDS, HAND_TYPES, MAX_SCORE, as_int, evaluate, int_masks, masks
+from ._core import _INT_KEY, CARD_BITS, CARDS, HAND_TYPES, MAX_SCORE, as_int, evaluate
 
 __version__ = "0.1.0"
 __all__ = ["score", "score_ints", "handtype", "card", "card_str", "CARDS", "HAND_TYPES", "__version__"]
@@ -29,12 +29,32 @@ _INDEX = {c: i for i, c in enumerate(CARDS)}
 def score(cards) -> int:
     """Strength of the best 5-card hand in `cards` (strings like 'As', 'Td').
     ValueError on a bad or repeated card."""
-    return evaluate(*masks(cards))
+    m = [0, 0, 0, 0]  # the card loop lives here, not in a helper: one call less per hand
+    for x in cards:
+        try:
+            s, b = CARD_BITS[x]
+        except (KeyError, TypeError):
+            raise ValueError(f"not a card: {x!r}") from None
+        if m[s] & b:
+            raise ValueError(f"card twice: {x!r}")
+        m[s] |= b
+    return evaluate(*m)
 
 
 def score_ints(cards) -> int:
-    """score() for cards as ints, 4 * rank + suit."""
-    return evaluate(*int_masks(cards))
+    """score() for cards as ints, 4 * rank + suit (numpy integers too)."""
+    m = [0, 0, 0, 0]
+    for x in cards:
+        try:
+            if type(x) is not int and (type(x) is bool or not hasattr(x, "__index__")):
+                raise KeyError  # True and 1.0 would find card 1 in the dict
+            s, b = _INT_KEY[x]
+        except (KeyError, TypeError):
+            raise ValueError(f"not a card: {x!r}") from None
+        if m[s] & b:
+            raise ValueError(f"card twice: {x!r}")
+        m[s] |= b
+    return evaluate(*m)
 
 
 def handtype(value: int) -> str:

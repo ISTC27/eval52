@@ -63,6 +63,7 @@ TOP1, TOP2, TOP3, TOP5 = TOP[1], TOP[2], TOP[3], TOP[5]
 CARDS = tuple(r + s for r in RANKS for s in SUITS)
 INT_BITS = [(i % 4, 1 << (i // 4)) for i in range(52)]
 CARD_BITS = dict(zip(CARDS, INT_BITS))
+_INT_KEY = dict(enumerate(INT_BITS))  # a dict lookup rejects ints out of range
 
 
 def as_int(x) -> int:
@@ -76,13 +77,14 @@ def evaluate(a: int, b: int, c: int, d: int) -> int:
     """Score of the hand with suit masks a, b, c, d."""
     any_ = a | b | c | d
     sf = fl = -1
-    for m in (a, b, c, d):
-        if POP[m] >= 5:
-            t = STRAIGHT_TOP[m]
-            if t > sf:
-                sf = t
-            if TOP5[m] > fl:
-                fl = TOP5[m]
+    if POP[a] > 4 or POP[b] > 4 or POP[c] > 4 or POP[d] > 4:  # a flush is rare: skip the loop
+        for m in (a, b, c, d):
+            if POP[m] > 4:
+                t = STRAIGHT_TOP[m]
+                if t > sf:
+                    sf = t
+                if TOP5[m] > fl:
+                    fl = TOP5[m]
     if sf >= 0:
         return STRAIGHT_FLUSH | (sf + 1) << 16
     four = a & b & c & d
@@ -112,35 +114,3 @@ def evaluate(a: int, b: int, c: int, d: int) -> int:
             return TWO_PAIR | (p + 1) << 16 | (q + 1) << 12 | TOP1[any_ ^ (1 << p) ^ (1 << q)] << 8
         return PAIR | (p + 1) << 16 | TOP3[any_ ^ (1 << p)] << 4
     return HIGH_CARD | TOP5[any_]
-
-
-def masks(cards) -> list:
-    """Suit masks of card strings; ValueError on a bad or repeated card."""
-    m = [0, 0, 0, 0]
-    for x in cards:
-        try:
-            s, b = CARD_BITS[x]
-        except (KeyError, TypeError):
-            raise ValueError(f"not a card: {x!r}") from None
-        if m[s] & b:
-            raise ValueError(f"card twice: {x!r}")
-        m[s] |= b
-    return m
-
-
-def int_masks(cards) -> list:
-    """Suit masks of card ints (4 * rank + suit); ValueError on a bad or repeated card."""
-    m = [0, 0, 0, 0]
-    for x in cards:
-        if type(x) is not int:
-            try:
-                x = as_int(x)
-            except TypeError:
-                raise ValueError(f"not a card: {x!r}") from None
-        if not 0 <= x < 52:
-            raise ValueError(f"not a card: {x!r}")
-        s, b = INT_BITS[x]
-        if m[s] & b:
-            raise ValueError(f"card twice: {x!r}")
-        m[s] |= b
-    return m
