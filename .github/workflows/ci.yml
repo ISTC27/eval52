@@ -1,0 +1,31 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/cache@v4
+        with:
+          path: tests/.reference-5card-*.npy
+          key: reference-5card-${{ hashFiles('tests/reference.py') }}
+      - run: pip install -e ".[test]"
+      - run: pip install eval7  # the eval7 comparison skips where it won't install
+        continue-on-error: true
+      - run: pytest -q
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]" eval7
+      - run: EVAL52_GATE=1 pytest tests/test_gate.py -q -s

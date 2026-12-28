@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eval52"
+dynamic = ["version"]
+description = "Poker hand scoring for any number of cards, up to the whole deck"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ISTC" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["poker", "hand evaluator", "texas holdem", "eval7"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Games/Entertainment",
+]
+
+[project.optional-dependencies]
+numpy = ["numpy>=1.22"]
+test = ["numpy>=1.22", "pytest>=7"]
+
+[tool.hatch.version]
+path = "src/eval52/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/eval52"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests/*.py", "bench", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+addopts = "--doctest-modules --import-mode=importlib"
+testpaths = ["tests", "src"]
